@@ -1,0 +1,34 @@
+[Unit]
+Description=On-Demand SSH Tunnel Service
+After=network-online.target
+Wants=network-online.target
+Requires=odt-ssh.socket
+BindsTo=odt-ssh.socket
+
+[Service]
+Type=simple
+User=root
+StandardOutput=journal
+StandardError=journal
+
+ExecStart=/usr/local/bin/odt-ssh.sh
+ExecStopPost=/bin/sh -c 'sleep 1; systemctl start odt-ssh.socket 2>/dev/null || true'
+
+SuccessExitStatus=0 1 255
+
+Restart=on-failure
+RestartSec=2s
+
+TimeoutStartSec=60s
+TimeoutStopSec=15s
+
+KillMode=mixed
+KillSignal=SIGTERM
+SendSIGKILL=yes
+
+LimitNOFILE=102400
+LimitNPROC=4096
+PrivateTmp=no
+
+[Install]
+WantedBy=multi-user.target
