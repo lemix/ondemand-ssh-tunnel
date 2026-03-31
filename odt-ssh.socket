@@ -1,8 +1,11 @@
+# Reference template — install.sh renders per-instance socket units as
+# /etc/systemd/system/odt-ssh@<name>.socket from /etc/odt-ssh.d/<name>.conf.
+# Do not install this file directly.
+
 [Unit]
-Description=On-Demand SSH Tunnel Socket (template)
+Description=On-Demand SSH Tunnel Socket (%i)
 
 [Socket]
-# Template — install.sh renders the real unit from /etc/odt-ssh.conf.
 ListenStream=@LISTEN_ADDRESS@:@LISTEN_PORT@
 FreeBind=yes
 ReusePort=yes
