@@ -91,6 +91,9 @@ ensure_config() {
     local name="$1"
     local conf="${CONFIG_DIR}/${name}.conf"
 
+    mkdir -p "${CONFIG_DIR}"
+    chmod 750 "${CONFIG_DIR}"
+
     if [[ ! -f "${conf}" ]]; then
         if [[ ! -f "${CONFIG_EXAMPLE}" ]]; then
             echo "ERROR: no config template found at ${CONFIG_EXAMPLE}" >&2
