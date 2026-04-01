@@ -2,8 +2,8 @@
 Description=On-Demand SSH Tunnel Service
 After=network-online.target
 Wants=network-online.target
-Requires=odt-ssh.socket
-BindsTo=odt-ssh.socket
+Requires=ssh-odt.socket
+BindsTo=ssh-odt.socket
 
 [Service]
 Type=simple
@@ -11,8 +11,8 @@ User=root
 StandardOutput=journal
 StandardError=journal
 
-ExecStart=/usr/local/bin/odt-ssh.sh
-ExecStopPost=/bin/sh -c 'sleep 1; systemctl start odt-ssh.socket 2>/dev/null || true'
+ExecStart=/usr/local/bin/ssh-odt.sh
+ExecStopPost=/bin/sh -c 'sleep 1; systemctl start ssh-odt.socket 2>/dev/null || true'
 
 SuccessExitStatus=0 1 255
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# install.sh — Deploy odt-ssh (On-Demand SSH Tunnel) units and scripts.
+# install.sh — Deploy ssh-odt (On-Demand SSH Tunnel) units and scripts.
 # Usage: sudo bash install.sh
 #
 
 set -euo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly CONFIG_SRC="${SCRIPT_DIR}/odt-ssh.conf"
-readonly CONFIG_DST="/etc/odt-ssh.conf"
+readonly CONFIG_SRC="${SCRIPT_DIR}/ssh-odt.conf"
+readonly CONFIG_DST="/etc/ssh-odt.conf"
 readonly UNIT_DIR="/etc/systemd/system"
 
-echo "=== odt-ssh: On-Demand SSH Tunnel ==="
+echo "=== ssh-odt: On-Demand SSH Tunnel ==="
 echo ""
 
 if [[ $EUID -ne 0 ]]; then
@@ -32,7 +32,7 @@ else
     echo "[0/8] Using existing configuration: ${CONFIG_DST}"
 fi
 
-# shellcheck source=/etc/odt-ssh.conf
+# shellcheck source=/etc/ssh-odt.conf
 source "${CONFIG_DST}"
 
 : "${REMOTE_HOST:?REMOTE_HOST is required in ${CONFIG_DST}}"
@@ -56,7 +56,7 @@ fi
 
 # --- [2/8] Stop previous units ---
 echo "[2/8] Stopping previous units..."
-for unit in odt-ssh.socket odt-ssh.service; do
+for unit in ssh-odt.socket ssh-odt.service; do
     systemctl stop "${unit}" 2>/dev/null || true
     systemctl disable "${unit}" 2>/dev/null || true
     systemctl reset-failed "${unit}" 2>/dev/null || true
@@ -64,12 +64,12 @@ done
 
 # --- [3/8] Install files ---
 echo "[3/8] Installing files..."
-install -m 644 "${SCRIPT_DIR}/odt-ssh.service" "${UNIT_DIR}/odt-ssh.service"
-install -m 755 "${SCRIPT_DIR}/odt-ssh.sh" /usr/local/bin/odt-ssh.sh
+install -m 644 "${SCRIPT_DIR}/ssh-odt.service" "${UNIT_DIR}/ssh-odt.service"
+install -m 755 "${SCRIPT_DIR}/ssh-odt.sh" /usr/local/bin/ssh-odt.sh
 
 # --- [4/8] Render socket unit ---
 echo "[4/8] Rendering socket unit from config..."
-cat > "${UNIT_DIR}/odt-ssh.socket" <<EOF
+cat > "${UNIT_DIR}/ssh-odt.socket" <<EOF
 [Unit]
 Description=On-Demand SSH Tunnel Socket
 
@@ -124,8 +124,8 @@ systemctl daemon-reload
 
 # --- [8/8] Enable & start ---
 echo "[8/8] Enabling and starting socket..."
-systemctl enable odt-ssh.socket
-systemctl start odt-ssh.socket
+systemctl enable ssh-odt.socket
+systemctl start ssh-odt.socket
 
 echo ""
 echo "=== Installation complete ==="
@@ -134,7 +134,7 @@ echo "  Socket listens on ${LISTEN_ADDRESS}:${LISTEN_PORT}"
 echo "  Tunnel starts on first inbound connection"
 echo "  Tunnel exits after ${IDLE_TIMEOUT}s of inactivity"
 echo ""
-echo "Status:  systemctl status odt-ssh.socket"
-echo "Logs:    journalctl -u odt-ssh.service -f"
+echo "Status:  systemctl status ssh-odt.socket"
+echo "Logs:    journalctl -u ssh-odt.service -f"
 echo "Test:    curl -v --connect-timeout 10 -k https://127.0.0.1:${LISTEN_PORT}"
 echo ""

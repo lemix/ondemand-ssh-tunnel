@@ -1,15 +1,15 @@
-# ondemand-ssh-tunnel
+# ondemand-ssh-tunnel (ssh-odt)
 
-Systemd socket-activated SSH TCP tunnel. Stays dormant until inbound traffic arrives on the listen port; shuts down automatically after a configurable idle timeout.
+**ssh-odt** is a lightweight, systemd socket-activated SSH TCP tunnel. It stays dormant until inbound traffic arrives on the listen port, and shuts down automatically after a configurable idle timeout.
 
 ## Components
 
 | File | Installed to | Purpose |
 |---|---|---|
-| `odt-ssh.socket` | `/etc/systemd/system/` | Socket activation endpoint (rendered by installer) |
-| `odt-ssh.service` | `/etc/systemd/system/` | Service unit — started on demand by socket |
-| `odt-ssh.sh` | `/usr/local/bin/` | Tunnel runtime (SSH forward + `systemd-socket-proxyd`) |
-| `odt-ssh.conf` | `/etc/odt-ssh.conf` | Configuration |
+| `ssh-odt.socket` | `/etc/systemd/system/` | Socket activation endpoint (rendered by installer) |
+| `ssh-odt.service` | `/etc/systemd/system/` | Service unit — started on demand by socket |
+| `ssh-odt.sh` | `/usr/local/bin/` | Tunnel runtime (SSH forward + `systemd-socket-proxyd`) |
+| `ssh-odt.conf` | `/etc/ssh-odt.conf` | Configuration |
 | `install.sh` | — | Installer |
 
 ## Requirements
@@ -20,7 +20,7 @@ Systemd socket-activated SSH TCP tunnel. Stays dormant until inbound traffic arr
 
 ## Install
 
-1. Edit `odt-ssh.conf` — set `REMOTE_HOST` at minimum.
+1. Edit `ssh-odt.conf` — set `REMOTE_HOST` at minimum.
 2. Run:
    ```
    sudo bash install.sh
@@ -28,7 +28,7 @@ Systemd socket-activated SSH TCP tunnel. Stays dormant until inbound traffic arr
 
 ## Configuration
 
-File: `/etc/odt-ssh.conf`
+File: `/etc/ssh-odt.conf`
 
 | Parameter | Default | Description |
 |---|---|---|
@@ -49,22 +49,22 @@ File: `/etc/odt-ssh.conf`
 
 ```bash
 # Socket status
-systemctl status odt-ssh.socket
+systemctl status ssh-odt.socket
 
 # Service logs (follow)
-journalctl -u odt-ssh.service -f
+journalctl -u ssh-odt.service -f
 
 # Restart after config change
-systemctl daemon-reload && systemctl restart odt-ssh.socket
+systemctl daemon-reload && systemctl restart ssh-odt.socket
 
 # Manual tunnel stop
-systemctl stop odt-ssh.service
+systemctl stop ssh-odt.service
 ```
 
 ## How it works
 
-1. `odt-ssh.socket` listens on `LISTEN_ADDRESS:LISTEN_PORT`.
-2. First inbound connection triggers `odt-ssh.service`.
+1. `ssh-odt.socket` listens on `LISTEN_ADDRESS:LISTEN_PORT`.
+2. First inbound connection triggers `ssh-odt.service`.
 3. Service starts an SSH local forward (`-L`) to `TARGET_HOST:TARGET_PORT` via `REMOTE_HOST`.
 4. `systemd-socket-proxyd` bridges the activated socket to the SSH tunnel.
 5. Idle monitor polls active connections every `CHECK_INTERVAL` seconds.

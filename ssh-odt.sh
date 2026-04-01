@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-# odt-ssh.sh — On-Demand SSH TCP tunnel entrypoint.
-# Launched by systemd socket activation (odt-ssh.service).
+# ssh-odt.sh — On-Demand SSH TCP tunnel entrypoint.
+# Launched by systemd socket activation (ssh-odt.service).
 #
 
 set -euo pipefail
 
-readonly CONFIG_FILE="/etc/odt-ssh.conf"
+readonly CONFIG_FILE="/etc/ssh-odt.conf"
 
 if [[ ! -f "${CONFIG_FILE}" ]]; then
     echo "[$(date)] ERROR: config not found: ${CONFIG_FILE}" >&2
     exit 1
 fi
 
-# shellcheck source=/etc/odt-ssh.conf
+# shellcheck source=/etc/ssh-odt.conf
 source "${CONFIG_FILE}"
 
 : "${REMOTE_HOST:?REMOTE_HOST is required in ${CONFIG_FILE}}"
@@ -28,9 +28,9 @@ source "${CONFIG_FILE}"
 : "${IDLE_TIMEOUT:=120}"
 : "${CHECK_INTERVAL:=10}"
 : "${KNOWN_HOSTS_PATH:=/root/.ssh/known_hosts}"
-: "${CONTROL_SOCKET_PATH:=/run/odt-ssh-control}"
-: "${PID_FILE_PATH:=/run/odt-ssh.pid}"
-: "${ACTIVITY_FILE_PATH:=/run/odt-ssh-activity}"
+: "${CONTROL_SOCKET_PATH:=/run/ssh-odt-control}"
+: "${PID_FILE_PATH:=/run/ssh-odt.pid}"
+: "${ACTIVITY_FILE_PATH:=/run/ssh-odt-activity}"
 
 # --- Derived aliases ---
 readonly SSH_DIR="$(dirname "${KNOWN_HOSTS_PATH}")"
