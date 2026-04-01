@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# install.sh — Deploy odt-ssh (On-Demand SSH Tunnel) instances.
+# install.sh — Deploy ssh-odt (On-Demand SSH Tunnel) instances.
 #
 # Usage:
 #   sudo bash install.sh install <name>   Install or update tunnel instance
@@ -12,12 +12,12 @@
 set -euo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly CONFIG_DIR="/etc/odt-ssh.d"
+readonly CONFIG_DIR="/etc/ssh-odt.d"
 readonly UNIT_DIR="/etc/systemd/system"
-readonly SCRIPT_DST="/usr/local/bin/odt-ssh.sh"
-readonly SERVICE_TEMPLATE_SRC="${SCRIPT_DIR}/odt-ssh@.service"
-readonly SERVICE_TEMPLATE_DST="${UNIT_DIR}/odt-ssh@.service"
-readonly CONFIG_EXAMPLE="${SCRIPT_DIR}/odt-ssh.conf"
+readonly SCRIPT_DST="/usr/local/bin/ssh-odt.sh"
+readonly SERVICE_TEMPLATE_SRC="${SCRIPT_DIR}/ssh-odt@.service"
+readonly SERVICE_TEMPLATE_DST="${UNIT_DIR}/ssh-odt@.service"
+readonly CONFIG_EXAMPLE="${SCRIPT_DIR}/ssh-odt.conf"
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -38,7 +38,7 @@ Examples:
   sudo bash install.sh remove  staging-db
   sudo bash install.sh list
 
-Each instance has its own configuration in /etc/odt-ssh.d/<name>.conf
+Each instance has its own configuration in /etc/ssh-odt.d/<name>.conf
 EOF
     exit "${1:-0}"
 }
@@ -78,7 +78,7 @@ install_common_files() {
     fi
 
     install -m 644 "${SERVICE_TEMPLATE_SRC}" "${SERVICE_TEMPLATE_DST}"
-    install -m 755 "${SCRIPT_DIR}/odt-ssh.sh" "${SCRIPT_DST}"
+    install -m 755 "${SCRIPT_DIR}/ssh-odt.sh" "${SCRIPT_DST}"
 
     mkdir -p "${CONFIG_DIR}"
     chmod 750 "${CONFIG_DIR}"
@@ -178,7 +178,7 @@ check_port_conflict() {
 stop_instance() {
     local name="$1"
     echo "[stop] Stopping instance '${name}'..."
-    for unit in "odt-ssh@${name}.socket" "odt-ssh@${name}.service"; do
+    for unit in "ssh-odt@${name}.socket" "ssh-odt@${name}.service"; do
         systemctl stop "${unit}" 2>/dev/null || true
         systemctl disable "${unit}" 2>/dev/null || true
         systemctl reset-failed "${unit}" 2>/dev/null || true
@@ -187,7 +187,7 @@ stop_instance() {
 
 render_socket_unit() {
     local name="$1"
-    local socket_file="${UNIT_DIR}/odt-ssh@${name}.socket"
+    local socket_file="${UNIT_DIR}/ssh-odt@${name}.socket"
 
     echo "[socket] Rendering socket unit: ${socket_file}"
 
@@ -254,7 +254,7 @@ cmd_install() {
     local name="$1"
     validate_instance_name "${name}"
 
-    echo "=== odt-ssh: Installing instance '${name}' ==="
+    echo "=== ssh-odt: Installing instance '${name}' ==="
     echo ""
 
     ensure_config "${name}"
@@ -272,8 +272,8 @@ cmd_install() {
     systemctl daemon-reload
 
     echo "[start] Enabling and starting socket..."
-    systemctl enable "odt-ssh@${name}.socket"
-    systemctl start "odt-ssh@${name}.socket"
+    systemctl enable "ssh-odt@${name}.socket"
+    systemctl start "ssh-odt@${name}.socket"
 
     echo ""
     echo "=== Instance '${name}' installed ==="
@@ -282,8 +282,8 @@ cmd_install() {
     echo "  Target: ${REMOTE_HOST} -> ${TARGET_HOST}:${TARGET_PORT}"
     echo "  Idle timeout: ${IDLE_TIMEOUT}s"
     echo ""
-    echo "  Status:  systemctl status odt-ssh@${name}.socket"
-    echo "  Logs:    journalctl -u odt-ssh@${name}.service -f"
+    echo "  Status:  systemctl status ssh-odt@${name}.socket"
+    echo "  Logs:    journalctl -u ssh-odt@${name}.service -f"
     echo "  Test:    curl -v --connect-timeout 10 -k https://127.0.0.1:${LISTEN_PORT}"
     echo ""
 }
@@ -292,21 +292,21 @@ cmd_remove() {
     local name="$1"
     validate_instance_name "${name}"
 
-    echo "=== odt-ssh: Removing instance '${name}' ==="
+    echo "=== ssh-odt: Removing instance '${name}' ==="
     echo ""
 
     stop_instance "${name}"
 
-    local socket_file="${UNIT_DIR}/odt-ssh@${name}.socket"
+    local socket_file="${UNIT_DIR}/ssh-odt@${name}.socket"
     if [[ -f "${socket_file}" ]]; then
         rm -f "${socket_file}"
         echo "[clean] Removed: ${socket_file}"
     fi
 
     # Clean runtime files
-    rm -f "/run/odt-ssh-${name}-control" \
-          "/run/odt-ssh-${name}.pid" \
-          "/run/odt-ssh-${name}-activity"
+    rm -f "/run/ssh-odt-${name}-control" \
+          "/run/ssh-odt-${name}.pid" \
+          "/run/ssh-odt-${name}-activity"
 
     systemctl daemon-reload
 
@@ -340,7 +340,7 @@ cmd_remove() {
 }
 
 cmd_list() {
-    echo "=== odt-ssh: Tunnel instances ==="
+    echo "=== ssh-odt: Tunnel instances ==="
     echo ""
 
     if [[ ! -d "${CONFIG_DIR}" ]] || [[ -z "$(ls -A "${CONFIG_DIR}"/*.conf 2>/dev/null)" ]]; then
@@ -373,10 +373,10 @@ cmd_list() {
         )"
 
         local status="inactive"
-        if systemctl is-active "odt-ssh@${inst_name}.socket" >/dev/null 2>&1; then
+        if systemctl is-active "ssh-odt@${inst_name}.socket" >/dev/null 2>&1; then
             status="socket"
         fi
-        if systemctl is-active "odt-ssh@${inst_name}.service" >/dev/null 2>&1; then
+        if systemctl is-active "ssh-odt@${inst_name}.service" >/dev/null 2>&1; then
             status="active"
         fi
 
@@ -390,11 +390,11 @@ cmd_list() {
 
 cmd_migrate() {
     local name="${1:-default}"
-    local old_conf="/etc/odt-ssh.conf"
-    local old_socket="${UNIT_DIR}/odt-ssh.socket"
-    local old_service="${UNIT_DIR}/odt-ssh.service"
+    local old_conf="/etc/ssh-odt.conf"
+    local old_socket="${UNIT_DIR}/ssh-odt.socket"
+    local old_service="${UNIT_DIR}/ssh-odt.service"
 
-    echo "=== odt-ssh: Migrating from v1 (single-instance) setup ==="
+    echo "=== ssh-odt: Migrating from v1 (single-instance) setup ==="
     echo ""
 
     if [[ ! -f "${old_conf}" ]]; then
@@ -409,14 +409,14 @@ cmd_migrate() {
 
     # Stop old units
     echo "[migrate] Stopping v1 units..."
-    for unit in odt-ssh.socket odt-ssh.service; do
+    for unit in ssh-odt.socket ssh-odt.service; do
         systemctl stop "${unit}" 2>/dev/null || true
         systemctl disable "${unit}" 2>/dev/null || true
         systemctl reset-failed "${unit}" 2>/dev/null || true
     done
 
     # Clean old runtime files
-    rm -f /run/odt-ssh-control /run/odt-ssh.pid /run/odt-ssh-activity
+    rm -f /run/ssh-odt-control /run/ssh-odt.pid /run/ssh-odt-activity
 
     # Move config
     mkdir -p "${CONFIG_DIR}"

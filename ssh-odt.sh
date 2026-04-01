@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #
-# odt-ssh.sh — On-Demand SSH TCP tunnel entrypoint.
-# Launched by systemd socket activation (odt-ssh@<instance>.service).
+# ssh-odt.sh — On-Demand SSH TCP tunnel entrypoint.
+# Launched by systemd socket activation (ssh-odt@<instance>.service).
 #
-# Usage: odt-ssh.sh <instance-name>
+# Usage: ssh-odt.sh <instance-name>
 #
 
 set -euo pipefail
 
 # --- Instance resolution ---
 readonly INSTANCE="${1:?Usage: $0 <instance-name>}"
-readonly CONFIG_DIR="/etc/odt-ssh.d"
+readonly CONFIG_DIR="/etc/ssh-odt.d"
 readonly CONFIG_FILE="${CONFIG_DIR}/${INSTANCE}.conf"
 
 if [[ ! -f "${CONFIG_FILE}" ]]; then
@@ -34,9 +34,9 @@ source "${CONFIG_FILE}"
 : "${IDLE_TIMEOUT:=120}"
 : "${CHECK_INTERVAL:=10}"
 : "${KNOWN_HOSTS_PATH:=/root/.ssh/known_hosts}"
-: "${CONTROL_SOCKET_PATH:=/run/odt-ssh-${INSTANCE}-control}"
-: "${PID_FILE_PATH:=/run/odt-ssh-${INSTANCE}.pid}"
-: "${ACTIVITY_FILE_PATH:=/run/odt-ssh-${INSTANCE}-activity}"
+: "${CONTROL_SOCKET_PATH:=/run/ssh-odt-${INSTANCE}-control}"
+: "${PID_FILE_PATH:=/run/ssh-odt-${INSTANCE}.pid}"
+: "${ACTIVITY_FILE_PATH:=/run/ssh-odt-${INSTANCE}-activity}"
 
 # --- Logging helpers ---
 log()     { echo "[$(date)] [${INSTANCE}] $*"; }

@@ -1,5 +1,5 @@
 # Reference template — install.sh renders per-instance socket units as
-# /etc/systemd/system/odt-ssh@<name>.socket from /etc/odt-ssh.d/<name>.conf.
+# /etc/systemd/system/ssh-odt@<name>.socket from /etc/ssh-odt.d/<name>.conf.
 # Do not install this file directly.
 
 [Unit]
